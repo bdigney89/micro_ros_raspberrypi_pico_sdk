@@ -1,0 +1,52 @@
+Put 
+    micro_ros_raspberrypi_pico_sdk  pico-boilerplate  pico-sdk  pimoroni-pico
+    all in 
+    ~/micro_ros_ws/src  ( part of microros workspace created when you 
+    git clone micro_ros_raspberrypi_pico_sdk)
+
+from 
+    if errors rm -rf build, mkdir build (fresh start)
+    cd ~/micro_ros_ws/src/micro_ros_raspberrypi_pico_sdk/build
+    cmake ..
+    make
+    cp pico_micro_ros_example.uf2 /media/bdigney/RPI-RP2/
+
+setup snap
+
+    sudo snap remove --purge  micro-ros-agent  (if needed )
+
+    sudo snap install micro-ros-agent
+
+    sudo snap set core experimental.hotplug=true
+
+    sudo systemctl restart snapd
+    snap interface serial-port   -> returns -> pico-?
+
+
+
+    name:          serial-port
+    summary:       allows accessing a specific serial port
+    documentation: https://snapcraft.io/docs/serial-port-interface
+    plugs:
+    - arduino
+    - micro-ros-agent
+    slots:
+    - snapd:pico-2 (allows accessing a specific serial port)
+
+    sudo snap connect micro-ros-agent:serial-port snapd:pico-2
+    sudo micro-ros-agent serial --dev /dev/ttyACM0 baudrate=115200
+
+    Or ....  use docker --kilted ?? seems to work when cli micro-ros-agent does not 
+
+    sudo docker run -it --rm -v /dev:/dev --privileged --net=host microros/micro-ros-agent:humble serial --dev /dev/ttyACM0 -b 115200
+
+make sure to source ros as (or in .bashrc)
+    source /opt/ros/humble/setup.bash
+    ros2 node list
+    ros2 topic echo /pico_publisher
+
+supply topics
+    ros2 topic pub --once /pico_subscriber_topic std_msgs/msg/Int8 "data: 3"
+    ros2 topic pub -r 10 /pico_subscriber_topic std_msgs/msg/Int8 "data: 3"
+
+    ros2 run teleop_twist_keyboard teleop_twist_keyboard
